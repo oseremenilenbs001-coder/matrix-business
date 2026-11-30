@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, BarChart3, Boxes, CheckCircle2, ChefHat, ClipboardList, CreditCard, Menu, Package, ShieldCheck, ShoppingBag, Users, X, Zap } from 'lucide-react';
 import './styles.css';
+import Dashboard from './dashboard';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -18,13 +19,14 @@ function App() {
     setPage('home');
   }
 
+  if (page === 'dashboard') return <Dashboard onExit={() => setPage('home')} />;
   return <div className="app">
     <header className="topbar">
       <a className="brand" href="#" onClick={() => setPage('home')}><span className="brand-mark">M</span><span>MATRIX <b>BUSINESS</b></span></a>
       <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
         <a href="#features" onClick={() => setMenuOpen(false)}>Features</a><a href="#industries" onClick={() => setMenuOpen(false)}>Who it's for</a>
-        <button className="login-link" onClick={() => {setPage('login');setMenuOpen(false)}}>Log in</button>
+        <button className="login-link" onClick={() => {setPage("dashboard");setMenuOpen(false)}}>Demo dashboard</button><button className="login-link" onClick={() => {setPage('login');setMenuOpen(false)}}>Log in</button>
         <button className="btn btn-small" onClick={() => {setPage('signup');setMenuOpen(false)}}>Get started <ArrowRight size={16}/></button>
       </nav>
     </header>
@@ -39,7 +41,7 @@ function App() {
     </form></main> : page === 'login' ? <main className="form-wrap"><button className="back" onClick={() => setPage('home')}>← Back to home</button><div className="form-card"><span className="eyebrow">WELCOME BACK</span><h1>Log in to Matrix Business</h1><p>Sign-in will be enabled when secure authentication is connected.</p><label>Email<input type="email" placeholder="you@example.com" disabled /></label><label>Password<input type="password" placeholder="Your password" disabled /></label><button className="btn full" disabled>Login coming soon</button></div></main> : <>
       <main>
         <section className="hero">
-          <div className="hero-copy"><span className="eyebrow"><Zap size={14}/> ONE WORKSPACE. MORE CONTROL.</span><h1>Run smarter.<br/><span>Grow faster.</span></h1><p>Take control of sales, stock, customers and daily operations with one clear view of your business.</p><div className="hero-actions"><button className="btn" onClick={() => setPage('signup')}>Get started <ArrowRight size={18}/></button><a className="text-link" href="#features">Explore features <ArrowRight size={16}/></a></div><div className="trust"><ShieldCheck size={17}/> Built to bring your business operations together</div></div>
+          <div className="hero-copy"><span className="eyebrow"><Zap size={14}/> ONE WORKSPACE. MORE CONTROL.</span><h1>Run smarter.<br/><span>Grow faster.</span></h1><p>Take control of sales, stock, customers and daily operations with one clear view of your business.</p><div className="hero-actions"><button className="btn" onClick={() => setPage('signup')}>Get started <ArrowRight size={18}/></button><button className="text-link" onClick={() => setPage("dashboard")}>Explore demo dashboard <ArrowRight size={16}/></button></div><div className="trust"><ShieldCheck size={17}/> Built to bring your business operations together</div></div>
           <div className="dashboard-card"><div className="dash-head"><div><span className="dash-label">BUSINESS OVERVIEW</span><h3>Good morning 👋</h3><p>Here's a preview of your workspace.</p></div><span className="live-dot">● Demo</span></div><div className="stat-grid"><div className="stat"><span>Total sales</span><strong>₦842,500</strong><em>↗ 12.8% this month</em></div><div className="stat"><span>Orders</span><strong>284</strong><em>↗ 8.2% this month</em></div><div className="stat"><span>Products</span><strong>126</strong><em>Across your catalogue</em></div><div className="stat"><span>Customers</span><strong>198</strong><em>Customer records</em></div></div><div className="chart"><div className="chart-title">Sales activity <span>Last 7 days</span></div><div className="bars">{[38,58,45,78,55,92,68].map((h,i)=><i key={i} style={{height:h+'%'}} />)}</div><div className="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div></div>
         </section>
         <section className="metrics"><div><strong>01</strong><span>Connected workspace</span></div><div><strong>02</strong><span>Industry-ready tools</span></div><div><strong>03</strong><span>Clear business insights</span></div></section>
