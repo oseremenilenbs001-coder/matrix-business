@@ -156,3 +156,8 @@ for select to authenticated using (
 
 -- No browser-side direct insert/delete/update policies are provided.
 -- Business creation is performed only by the validated RPC above.
+
+-- Explicit grants: RLS remains the row-level gatekeeper.
+revoke all on public.profiles, public.businesses, public.business_memberships from anon;
+grant select, update on public.profiles to authenticated;
+grant select on public.businesses, public.business_memberships to authenticated;
