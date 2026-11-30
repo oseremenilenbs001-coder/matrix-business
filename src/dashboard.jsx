@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {LayoutDashboard, ShoppingCart, Package, Users, UserRound, ChartNoAxesCombined, Settings, Plus, Search, Bell, Menu, X, Download, Store} from 'lucide-react';
+import {LayoutDashboard, ShoppingCart, Package, Users, UserRound, BarChart3, Settings, Plus, Search, Bell, Menu, X, Download, Store} from 'lucide-react';
 import './dashboard.css';
 
 const seed = {
@@ -42,7 +42,7 @@ export default function Dashboard({onExit}){
  const exportData=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='matrix-business-demo-data.json';a.click();URL.revokeObjectURL(u)};
  const status=(v)=> <span className={'mb-status '+(['Completed','Active'].includes(v)?'good':['Out of stock'].includes(v)?'bad':'warn')}>{v}</span>;
  const ordersTable=rows=><div className="mb-table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{rows.map(o=><tr key={o.id}><td><b>{o.id}</b></td><td>{o.customer}</td><td>{o.items}</td><td>{cash(o.total)}</td><td>{status(o.status)}</td><td>{o.date}</td></tr>)}</tbody></table></div>;
- const field=(label,key,type='text',required=true)=><label className="mb-field">{label}<input type={type} required={required} value={form[key]??''} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>;
+ const field=(label,key,type='text',required=true)=><label className="mb-field">{label}<input type={type} required={required} min={key==='stock'?'0':key==='quantity'?'1':undefined} value={form[key]??''} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>;
  const exportButton=<button className="mb-light-btn" onClick={exportData}><Download size={15}/> Export demo data</button>;
  return <div className="mb-shell">
   <aside className={mobile?'mb-sidebar mobile-open':'mb-sidebar'}><div className="mb-logo"><span className="mb-mark">M</span>MATRIX <b>BUSINESS</b><button className="mb-close" onClick={()=>setMobile(false)}><X/></button></div><div className="mb-workspace"><Store size={18}/><span><b>Cornerstone Demo</b><small>Demo workspace</small></span></div><small className="mb-nav-label">WORKSPACE</small><nav>{nav.map(([n,I])=><button key={n} className={page===n?'selected':''} onClick={()=>{setPage(n);setMobile(false);setQuery('')}}><I size={18}/>{n}{n==='Inventory'&&low>0?<i>{low}</i>:null}</button>)}</nav><button className="mb-exit" onClick={onExit}>← Back to website</button></aside>
