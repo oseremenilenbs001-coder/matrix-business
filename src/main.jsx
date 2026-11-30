@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, BarChart3, Boxes, CheckCircle2, ChefHat, ClipboardList, CreditCard, Menu, Package, ShieldCheck, ShoppingBag, Users, X, Zap } from 'lucide-react';
 import './styles.css';
 import Dashboard from './dashboard';
+import { AuthPanel, AccountHome } from './AccountPages';
+import { supabase, isSupabaseConfigured } from './supabaseClient';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -11,6 +13,23 @@ function App() {
   const [email, setEmail] = useState('');
   const [category, setCategory] = useState('Restaurant / Café');
   const [notice, setNotice] = useState('');
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) { setUser(data.session.user); setPage('account'); }
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+      if (session?.user) setPage('account');
+      else if (page === 'account') setPage('home');
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  function authenticated(nextUser) { setUser(nextUser); setPage('account'); }
+  async function signOut() { if (supabase) await supabase.auth.signOut(); setUser(null); setPage('home'); }
 
   function submit(e) {
     e.preventDefault();
@@ -31,15 +50,7 @@ function App() {
       </nav>
     </header>
 
-    {page === 'signup' ? <main className="form-wrap"><button className="back" onClick={() => setPage('home')}>← Back to home</button><form className="form-card" onSubmit={submit}>
-      <span className="eyebrow">GET STARTED</span><h1>Bring your business together.</h1><p>Tell us a little about your business to preview your setup.</p>
-      <label>Business name<input value={business} onChange={e=>setBusiness(e.target.value)} placeholder="e.g. The Corner Café" required /></label>
-      <label>Work email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" required /></label>
-      <label>Business type<select value={category} onChange={e=>setCategory(e.target.value)}><option>Restaurant / Café</option><option>Retail / Shop</option><option>Services</option><option>Other SME</option></select></label>
-      <button className="btn full">Continue <ArrowRight size={17}/></button>
-      <small>This is a visual prototype. No account or business data is saved.</small>
-    </form></main> : page === 'login' ? <main className="form-wrap"><button className="back" onClick={() => setPage('home')}>← Back to home</button><div className="form-card"><span className="eyebrow">WELCOME BACK</span><h1>Log in to Matrix Business</h1><p>Sign-in will be enabled when secure authentication is connected.</p><label>Email<input type="email" placeholder="you@example.com" disabled /></label><label>Password<input type="password" placeholder="Your password" disabled /></label><button className="btn full" disabled>Login coming soon</button></div></main> : <>
-      <main>
+    {page === 'account' && user ? <AccountHome user={user} onSignOut={signOut}/> : page === 'signup' || page === 'login' ? <><button className="back account-back" onClick={() => setPage('home')}>← Back to home</button><AuthPanel mode={page} onAuthenticated={authenticated} onSwitch={() => setPage(page === 'signup' ? 'login' : 'signup')}/></> : <>in>
         <section className="hero">
           <div className="hero-copy"><span className="eyebrow"><Zap size={14}/> ONE WORKSPACE. MORE CONTROL.</span><h1>Run smarter.<br/><span>Grow faster.</span></h1><p>Take control of sales, stock, customers and daily operations with one clear view of your business.</p><div className="hero-actions"><button className="btn" onClick={() => setPage('signup')}>Get started <ArrowRight size={18}/></button><button className="text-link" onClick={() => setPage("dashboard")}>Explore demo dashboard <ArrowRight size={16}/></button></div><div className="trust"><ShieldCheck size={17}/> Built to bring your business operations together</div></div>
           <div className="dashboard-card"><div className="dash-head"><div><span className="dash-label">BUSINESS OVERVIEW</span><h3>Good morning 👋</h3><p>Here's a preview of your workspace.</p></div><span className="live-dot">● Demo</span></div><div className="stat-grid"><div className="stat"><span>Total sales</span><strong>₦842,500</strong><em>↗ 12.8% this month</em></div><div className="stat"><span>Orders</span><strong>284</strong><em>↗ 8.2% this month</em></div><div className="stat"><span>Products</span><strong>126</strong><em>Across your catalogue</em></div><div className="stat"><span>Customers</span><strong>198</strong><em>Customer records</em></div></div><div className="chart"><div className="chart-title">Sales activity <span>Last 7 days</span></div><div className="bars">{[38,58,45,78,55,92,68].map((h,i)=><i key={i} style={{height:h+'%'}} />)}</div><div className="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div></div>
