@@ -26,7 +26,7 @@ const seed = {
  ]
 };
 const cash=n=>'₦'+Number(n||0).toLocaleString('en-NG');
-const nav=[['Overview',LayoutDashboard],['Sales & orders',ShoppingCart],['Inventory',Package],['Customers',Users],['Team',UserRound],['Reports',ChartNoAxesCombined],['Settings',Settings]];
+const nav=[['Overview',LayoutDashboard],['Sales & orders',ShoppingCart],['Inventory',Package],['Customers',Users],['Team',UserRound],['Reports',BarChart3],['Settings',Settings]];
 export default function Dashboard({onExit}){
  const [data,setData]=useState(()=>{try{return {...seed,...JSON.parse(localStorage.getItem('matrix-business-demo')||'{}')}}catch{return seed}});
  const [page,setPage]=useState('Overview'),[mobile,setMobile]=useState(false),[query,setQuery]=useState(''),[modal,setModal]=useState(''),[form,setForm]=useState({}),[edit,setEdit]=useState(null),[toast,setToast]=useState('');
